@@ -45,15 +45,17 @@ Los nombres se reconocen sin distinguir mayúsculas ni tildes. Puede haber **var
   recomendada marcada. Después **para y espera** la respuesta. Nunca contestes por el usuario.
 - `entrada/` es de **solo lectura**.
 - Los subagentes no hablan con el usuario: todas las preguntas las hace el orquestador.
-- El código generado **tiene que compilar** antes de darlo por terminado.
+- Antes de dar el proyecto por terminado, el comando de validación de la spec
+  (`python scripts/validar_java.py resultado/<Proyecto> --permitidos specs/mecanismos_permitidos.txt ...`)
+  tiene que salir **sin errores**: compila, no se bloquea, cumple los invariantes y no usa mecanismos sin origen.
 
 ## Carpetas
 
 | Carpeta | Contenido |
 |---|---|
 | `entrada/` | Ficheros del usuario (no se suben al repositorio). `entrada/apuntes/` para varios apuntes |
-| `specs/` | `contexto.md` (lo leído) y `spec.md` (lo acordado) |
+| `specs/` | `contexto.md` (lo leído), `spec.md` (lo acordado) y `mecanismos_permitidos.txt` |
 | `resultado/` | Proyecto Java generado, documentos de entrega y zip |
 | `.agents/skills/start/` | Orquestador `/start` |
 | `.agents/agents/` | Subagentes |
-| `scripts/` | `listar_entrada.py`, `extraer_docx.py`, `empaquetar.py` |
+| `scripts/` | `listar_entrada.py`, `extraer_docx.py`, `validar_java.py`, `empaquetar.py` |

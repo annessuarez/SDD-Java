@@ -13,7 +13,7 @@ necesario y genera un **proyecto Java** con los documentos de entrega.
 
 - [x] Paso 1: estructura base, reglas (`AGENTS.md`) y scripts comunes
 - [x] Paso 2: orquestador `/start` y subagentes (`lector-entrada`, `generador-java`, `revisor-java`)
-- [ ] Paso 3: validación del código Java generado (compilación y ejecución con límite de tiempo)
+- [x] Paso 3: validador `scripts/validar_java.py` (estructura, compilación, ejecuciones con límite de tiempo, invariantes y mecanismos sin origen)
 - [ ] Paso 4: guía para usuarios nuevos y prueba completa
 - [ ] Más adelante: extensión de VS Code
 
@@ -49,7 +49,7 @@ SDD-Java/
 │   └── apuntes/                 # aquí puedes dejar varios apuntes
 ├── specs/                       # contexto.md y spec.md
 ├── resultado/                   # proyecto Java y documentos generados
-└── scripts/                     # listar_entrada, extraer_docx, empaquetar
+└── scripts/                     # listar_entrada, extraer_docx, validar_java, empaquetar
 ```
 
 ## Scripts
@@ -58,4 +58,20 @@ SDD-Java/
 |---|---|
 | `scripts/listar_entrada.py` | `python scripts/listar_entrada.py`: lista `entrada/` y dice qué es enunciado, apuntes, documentación o apoyo |
 | `scripts/extraer_docx.py` | `python scripts/extraer_docx.py fichero.docx [--imagenes carpeta]` |
+| `scripts/validar_java.py` | `python scripts/validar_java.py resultado/Proyecto [--main paquete.Main] [--esperado "texto"] [--permitidos specs/mecanismos_permitidos.txt] [--entrada datos.txt] [--ejecuciones 3] [--timeout 30]` |
 | `scripts/empaquetar.py` | `python scripts/empaquetar.py resultado/Proyecto resultado/Nombre.zip` (conserva `.project` y `.classpath`, excluye `.class`) |
+
+## Qué comprueba `validar_java.py`
+
+No hace falta abrir ningún IDE:
+
+| Comprobación | Ejemplo de lo que detecta |
+|---|---|
+| Formato | Reconoce Maven (`pom.xml`), Eclipse (`.project`/`.classpath`, carpetas `src` y versión de JRE) o `javac` |
+| Estructura | `package` que no coincide con la carpeta, clase pública en un fichero con otro nombre, ficheros que no están en UTF-8, `.class` dentro del proyecto |
+| Compilación | Errores de `javac`. Compila en `specs/.cache/build`, nunca dentro del proyecto |
+| Ejecución repetida | Ejecuta el programa N veces con límite de tiempo. Si no termina, avisa de un posible **interbloqueo**. Detecta excepciones no capturadas y programas que piden datos por teclado (se los pasas con `--entrada`) |
+| Invariantes | `--esperado "Contador final: 400000"` tiene que salir en **todas** las ejecuciones. Si hay una **condición de carrera**, enseña el valor que ha salido |
+| Procedencia | Lista los mecanismos de concurrencia y procesos usados (`synchronized`, `wait`, `Semaphore`, `ProcessBuilder`…) y marca como error los que no están en `--permitidos` |
+
+Para ver los nombres que se pueden poner en la lista de permitidos: `python scripts/validar_java.py --listar-mecanismos`.

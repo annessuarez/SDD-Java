@@ -47,13 +47,17 @@ Exactamente los ficheros de la tabla «Ficheros a generar» de la spec, en `resu
 
 ## Compilar antes de terminar
 
-Compila el proyecto y corrige **todos** los errores que se puedan corregir con las fuentes permitidas:
+Ejecuta el comando de validación de la sección 7 de la spec (`python scripts/validar_java.py ...`).
+Comprueba la estructura (paquetes y carpetas, clase pública y nombre del fichero), compila con `javac`,
+ejecuta el programa varias veces con límite de tiempo y detecta los mecanismos que no están en
+`specs/mecanismos_permitidos.txt`.
 
-- **Maven**: `mvn -q -f resultado/<NombreProyecto>/pom.xml compile`
-- **Eclipse o javac**: `python -c "import glob,subprocess,sys; f=glob.glob('resultado/<NombreProyecto>/src/**/*.java',recursive=True); sys.exit(subprocess.call(['javac','-encoding','UTF-8','-d','specs/.cache/build']+f))"`
-
+Corrige **todos** los ERRORES que se puedan corregir con las fuentes permitidas y vuelve a validar.
 Los compilados van a `specs/.cache/build`, nunca dentro de `resultado/`.
-Si para corregir un error hace falta información de fuera, no lo corrijas: anótalo como hueco.
+- Si para corregir un error hace falta información de fuera, no lo corrijas: anótalo como hueco.
+- Un error **SIN ORIGEN** se corrige quitando ese mecanismo y usando uno permitido. Si no se puede, es un hueco.
+- Si la ejecución se **bloquea** o no cumple un `--esperado`, revisa el modelo de concurrencia: no lo
+  «arregles» añadiendo `sleep` ni mecanismos nuevos.
 
 ## Al terminar
 
@@ -62,5 +66,5 @@ Si para corregir un error hace falta información de fuera, no lo corrijas: anó
    - Una tabla de trazabilidad: RF → clase/método → origen (apuntes fichero+página, documentación, externo E-0X).
    - Una tabla de concurrencia: recurso compartido → mecanismo usado → clase:línea → origen.
    - Los huecos detectados al generar.
-   - El resultado de la compilación.
+   - La salida final de `scripts/validar_java.py`.
 2. Responde con un resumen de **máximo 15 líneas**, con los huecos al principio si los hay.

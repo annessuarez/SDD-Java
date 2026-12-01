@@ -161,6 +161,13 @@ Cómo se crean, arrancan y terminan los hilos y procesos (`start`, `join`, `wait
 ## 7. Ejecución y salida esperada
 Cómo se compila y se lanza. Parámetros. Traza de ejemplo de la salida.
 
+### Validación automática
+Comando exacto para `scripts/validar_java.py`:
+`python scripts/validar_java.py resultado/<NombreProyecto> --permitidos specs/mecanismos_permitidos.txt --main <paquete.Main> [--args "..."] [--entrada specs/entrada_prueba.txt] [--esperado "texto que debe salir siempre"] [--timeout 30]`
+- `--esperado`: invariantes que tienen que cumplirse en **todas** las ejecuciones (por ejemplo «Contador final: 400000»).
+  Solo los que se deduzcan del enunciado o haya confirmado el usuario.
+- `--entrada`: si el programa lee de teclado, escribe en `specs/entrada_prueba.txt` los datos de prueba acordados.
+
 ## 8. Pruebas
 | Prueba | Cómo se hace | Resultado esperado |
 (incluye cómo comprobar que no hay condiciones de carrera: ejecutar varias veces, invariantes que deben cumplirse)
@@ -177,7 +184,26 @@ Documentos de `resultado/` y su contenido. Nivel de comentarios. Nombre del zip.
 (lo que el usuario decidió dejar fuera)
 ```
 
-Enseña al usuario las secciones 3, 4, 5, 6 y 10 y pregunta: a) la doy por buena, b) quiero cambiar algo.
+Escribe también **`specs/mecanismos_permitidos.txt`**: un mecanismo por línea, con un comentario `#` con su
+origen. Solo los que aparecen en la sección B o C de `contexto.md` y los aprobados en la tabla E-0X.
+Usa exactamente los nombres que reconoce el validador (`python scripts/validar_java.py --listar-mecanismos`): `Thread`, `Runnable`, `Callable`,
+`synchronized`, `volatile`, `wait`, `notify`, `notifyAll`, `join`, `sleep`, `interrupt`, `setPriority`,
+`setDaemon`, `yield`, `Semaphore`, `ReentrantLock`, `ReentrantReadWriteLock`, `Condition`, `CountDownLatch`,
+`CyclicBarrier`, `Exchanger`, `Phaser`, `ExecutorService`, `Future`, `ForkJoin`, `Atomic`,
+`ColeccionesConcurrentes`, `BlockingQueue`, `ColeccionesSincronizadas`, `ThreadLocal`, `Timer`,
+`parallelStream`, `ProcessBuilder`, `Runtime.exec`, `Process`, `ProcessHandle`, `Pipes`, `Sockets`.
+
+```
+# Mecanismos permitidos (fuente)
+Thread          # apuntes UD02.2 p.5
+join            # apuntes UD02.2 p.11
+interrupt       # apuntes UD02.2 p.11 (InterruptedException de join/sleep)
+synchronized    # apuntes UD02.3 p.4
+Semaphore       # E-01
+```
+
+Enseña al usuario las secciones 3, 4, 5, 6 y 10 y la lista de mecanismos permitidos, y pregunta:
+a) la doy por buena, b) quiero cambiar algo.
 Repite hasta que la confirme. **No pases a la fase 4 sin confirmación expresa.**
 
 ## Fase 4 — Generación
@@ -202,12 +228,13 @@ añade las respuestas a la tabla de información externa aprobada y vuelve a inv
 ## Fase 6 — Entrega
 
 1. Si se pidió zip: `python scripts/empaquetar.py resultado/<NombreProyecto> "resultado/<nombre_zip>"`.
-2. Enseña el árbol final de `resultado/` y un resumen: RF cubiertos, mecanismos de concurrencia usados y de
-   dónde sale cada uno, información externa usada (ids E-0X) y resultado de la compilación y ejecución.
-3. Explica cómo abrirlo y ejecutarlo según el formato:
+2. Ejecuta por última vez el comando de validación de la sección 7 de la spec.
+3. Enseña el árbol final de `resultado/` y un resumen: RF cubiertos, mecanismos de concurrencia usados y de
+   dónde sale cada uno, información externa usada (ids E-0X) y la salida del validador.
+4. Explica cómo abrirlo y ejecutarlo según el formato:
    - **Eclipse**: *File → Import → Existing Projects into Workspace* y ejecutar la clase `main`.
    - **Maven**: abrir el `pom.xml` desde el IDE, o `mvn compile exec:java` si el `pom.xml` lo permite.
    - **javac**: los comandos de compilación y ejecución del README.
-4. Recuerda al usuario que lo **ejecute varias veces** (en concurrencia, que una ejecución salga bien no
+5. Recuerda al usuario que lo **ejecute varias veces** (en concurrencia, que una ejecución salga bien no
    demuestra que no haya errores), que rellene la columna «Resultado obtenido» de las pruebas y que repase
    la explicación del código para la defensa.
