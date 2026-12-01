@@ -175,6 +175,31 @@ function comandoValidacion(raiz, proyecto, python) {
   return { comando: `${python} scripts/validar_java.py "resultado/${proyecto}"${permitidos}`, deSpec: false };
 }
 
+// Comando de Python: el del ajuste si el usuario lo ha cambiado; si no, «python» si existe en el PATH
+// y, si no, el lanzador «py» (habitual en Windows cuando python.exe no está en el PATH).
+function enPath(ejecutable) {
+  const exts = process.platform === 'win32' ? (process.env.PATHEXT || '.EXE;.CMD;.BAT').split(';') : [''];
+  for (const dir of (process.env.PATH || '').split(path.delimiter)) {
+    if (!dir || /WindowsApps/i.test(dir)) continue; // alias de la Microsoft Store: abre la tienda, no Python
+    for (const ext of exts) {
+      if (fs.existsSync(path.join(dir, ejecutable + ext.toLowerCase())) || fs.existsSync(path.join(dir, ejecutable + ext))) {
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
+function comandoPython() {
+  const config = vscode.workspace.getConfiguration('sddJava');
+  const info = config.inspect('comandoPython') || {};
+  const elegido = info.workspaceFolderValue ?? info.workspaceValue ?? info.globalValue;
+  if (elegido) return elegido;
+  if (enPath('python')) return 'python';
+  if (enPath('py')) return 'py';
+  return 'python';
+}
+
 // ---------------------------------------------------------------------------
 // Terminales
 // ---------------------------------------------------------------------------
@@ -228,7 +253,7 @@ async function validarProyecto() {
     proyecto = await vscode.window.showQuickPick(proyectos, { placeHolder: '¿Qué proyecto quieres validar?' });
     if (!proyecto) return;
   }
-  const python = vscode.workspace.getConfiguration('sddJava').get('comandoPython', 'python');
+  const python = comandoPython();
   const { comando, deSpec } = comandoValidacion(raiz, proyecto, python);
   if (!deSpec) {
     vscode.window.showInformationMessage(
@@ -241,7 +266,7 @@ async function validarProyecto() {
 function comprobarEntrada() {
   const raiz = carpetaRaiz();
   if (!raiz) return;
-  const python = vscode.workspace.getConfiguration('sddJava').get('comandoPython', 'python');
+  const python = comandoPython();
   terminalScripts(raiz).sendText(`${python} scripts/listar_entrada.py`, true);
 }
 
@@ -369,4 +394,4 @@ class PanelSdd {
   }
 }
 
-module.exports = { activate, deactivate, _pruebas: { ficherosEntrada, proyectosGenerados, comandoValidacion, normalizar } };
+module.exports = { activate, deactivate, _pruebas: { comandoPython, ficherosEntrada, proyectosGenerados, comandoValidacion, normalizar } };

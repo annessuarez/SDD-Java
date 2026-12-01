@@ -63,8 +63,8 @@
         },
         "sddJava.comandoPython": {
           "type": "string",
-          "default": "python",
-          "description": "Comando de Python para ejecutar los scripts (validar_java.py, listar_entrada.py)."
+          "default": "",
+          "description": "Comando de Python para los scripts. Vacío = automático: «python» si está en el PATH y, si no, el lanzador «py»."
         }
       }
     }

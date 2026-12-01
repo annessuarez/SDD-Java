@@ -37,4 +37,4 @@ Después abre la carpeta de SDD-Java en VS Code y aparecerá un icono nuevo (una
 |---|---|---|
 | `sddJava.comandoAgy` | `agy` | Comando que abre Antigravity CLI |
 | `sddJava.esperaStartMs` | `4000` | Espera antes de escribir `/start` (súbelo si agy tarda en arrancar) |
-| `sddJava.comandoPython` | `python` | Python para los scripts |
+| `sddJava.comandoPython` | *(vacío)* | Python para los scripts. Vacío = automático: `python` si está en el PATH y, si no, `py` |
