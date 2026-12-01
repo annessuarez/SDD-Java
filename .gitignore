@@ -1,0 +1,22 @@
+# Sistema
+.DS_Store
+Thumbs.db
+__pycache__/
+*.pyc
+
+# Compilados de Java (por si se compila dentro del repositorio)
+*.class
+target/
+bin/
+out/
+
+# Contenido de cada usuario: no se sube al repositorio (solo las carpetas vacías)
+entrada/*
+!entrada/.gitkeep
+!entrada/apuntes/
+entrada/apuntes/*
+!entrada/apuntes/.gitkeep
+specs/*
+!specs/.gitkeep
+resultado/*
+!resultado/.gitkeep
