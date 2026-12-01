@@ -48,6 +48,58 @@ Responde, por ejemplo: «1a, 2b, 3: <tu texto>».
 
 ---
 
+## Estado para el panel de VS Code (`specs/estado.json`)
+
+El usuario puede usar la extensión **SDD Java (PSP)** de VS Code (carpeta `vscode-sdd/`), que lee este
+fichero para pintar las fases y mostrar cada ronda como formulario. Mantenlo siempre al día:
+
+- **Al empezar cada fase**, escribe `fase` (0-6) y `detalle` (la misma línea que dices en el chat).
+- **Cada vez que hagas una pregunta** (cualquier ronda, también la de la fase 0, la confirmación de la
+  spec o los huecos de las fases 4 y 5), escribe la ronda en `ronda` **antes** de parar a esperar.
+  Las preguntas tienen que ser **las mismas** que escribes en el chat.
+- **Al recibir la respuesta**, pon `"ronda": null`.
+- Al terminar la fase 6, pon `"terminado": true`.
+
+```json
+{
+  "fase": 2,
+  "detalle": "Fase 2/6 — Preguntas, ronda 5: huecos",
+  "terminado": false,
+  "ronda": {
+    "id": "r5-huecos-1",
+    "numero": 5,
+    "tema": "Huecos",
+    "intro": "Texto opcional antes de las preguntas",
+    "preguntas": [
+      {
+        "num": "1",
+        "texto": "H-01 (RF-06) El enunciado pide limitar a 3 accesos simultáneos, pero los apuntes solo explican synchronized.",
+        "contexto": "Explicación opcional",
+        "otra": true,
+        "opciones": [
+          { "letra": "a", "texto": "Usar esta propuesta", "fuente": "", "externo": true,
+            "codigo": "private final Semaphore plazas = new Semaphore(3);\nplazas.acquire();\ntry { usarRecurso(); } finally { plazas.release(); }" },
+          { "letra": "b", "texto": "Resolverlo con los apuntes: contador + synchronized + wait/notifyAll",
+            "fuente": "UD02.2 p. 7-8", "recomendada": true },
+          { "letra": "c", "texto": "Dejarlo fuera y anotarlo como pendiente en el README" }
+        ]
+      }
+    ]
+  }
+}
+```
+
+- `id`: único para cada ronda (si repreguntas, usa otro id).
+- `num`: el número que el usuario pone en la respuesta («1a, 2b»).
+- `otra`: `true` si se puede contestar con texto libre (la opción «Otra: escríbela»). **No** la incluyas
+  además como opción con letra: el panel añade el campo de texto él solo.
+- `fuente`: el fichero y la página de los apuntes de donde sale la opción, si sale de alguno.
+- `externo: true` en las opciones marcadas **[EXTERNO]**; `codigo` para el fragmento exacto que se añadiría.
+- El panel envía la respuesta en el formato de siempre: `1a, 2b, 3: texto libre`.
+- Escribe el JSON en **UTF-8** y válido (comillas dobles, `\n` dentro de los textos de código).
+
+---
+
 ## Fase 0 — Estado
 
 - Ejecuta `python scripts/listar_entrada.py`. Si no hay ficheros, pide al usuario que copie en `entrada/`

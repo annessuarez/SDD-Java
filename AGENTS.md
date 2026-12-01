@@ -59,3 +59,4 @@ Los nombres se reconocen sin distinguir mayúsculas ni tildes. Puede haber **var
 | `.agents/skills/start/` | Orquestador `/start` |
 | `.agents/agents/` | Subagentes |
 | `scripts/` | `listar_entrada.py`, `extraer_docx.py`, `validar_java.py`, `empaquetar.py` |
+| `vscode-sdd/` | Extensión de VS Code (barra lateral). Lee `specs/estado.json`, que escribe `/start` |

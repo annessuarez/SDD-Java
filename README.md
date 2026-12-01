@@ -15,7 +15,7 @@ necesario y genera un **proyecto Java** con los documentos de entrega.
 - [x] Paso 2: orquestador `/start` y subagentes (`lector-entrada`, `generador-java`, `revisor-java`)
 - [x] Paso 3: validador `scripts/validar_java.py` (estructura, compilación, ejecuciones con límite de tiempo, invariantes y mecanismos sin origen)
 - [x] Paso 4: guía para usuarios nuevos y prueba completa
-- [ ] Más adelante: extensión de VS Code
+- [x] Extensión de VS Code (`vscode-sdd/`): barra lateral con fases, rondas como formularios y botón de validar
 
 ## Guía rápida para empezar (usuario nuevo)
 
@@ -99,18 +99,74 @@ entrada/
 > 💡 **Los apuntes mandan.** Solo se usarán los mecanismos de concurrencia que aparezcan en ellos. Si te falta
 > algún tema (por ejemplo, semáforos), añade esos apuntes: así no tendrás que aprobar código de fuera.
 
-### 5. Lanza el orquestador
+### 5. Elige cómo usarlo
+
+Hay dos formas de usarlo y las dos hacen lo mismo. Solo cambia cómo lanzas `/start` y cómo contestas.
+
+| | Sin interfaz (terminal) | Con interfaz (VS Code) |
+|---|---|---|
+| Dónde | PowerShell o cualquier terminal | Barra lateral de VS Code |
+| Lanzar `/start` | Lo escribes tú en `agy` | Botón **▶ Iniciar /start** |
+| Contestar preguntas | Escribes `1a, 2b, 3: texto` | Marcas opciones en tarjetas y pulsas **Enviar ronda** |
+| Ver en qué fase va | Lo dice el chat | Pasos 1-6 arriba del panel |
+| Comprobar `entrada/` | `python scripts/listar_entrada.py` | Resumen en el panel y botón **📂 Comprobar entrada** |
+| Validar el proyecto | El comando de la sección 7 de `specs/spec.md` | Botón **✓ Validar proyecto** (usa ese mismo comando) |
+| Necesita además | Nada | VS Code y [Node.js](https://nodejs.org) (solo para instalar la extensión) |
+
+En los dos casos, abajo a la derecha de `agy` se ve el modo de trabajo; con **`Shift+Tab`** se cambia. Usa
+**`auto`**: aprueba solo las ediciones y los comandos seguros. Si te pide permiso para ejecutar `python scripts/...`
+o para escribir en `specs/` o `resultado/`, **acéptalo**: el orquestador lo necesita.
+
+#### Opción A: sin interfaz (terminal)
 
 Con `agy` abierto en la carpeta del repositorio, escribe **`/start`** y pulsa Enter.
 
-Abajo a la derecha se ve el modo de trabajo; con **`Shift+Tab`** se cambia. Usa **`auto`**: aprueba solo las ediciones
-y los comandos seguros. Si te pide permiso para ejecutar `python scripts/...` o para escribir en `specs/` o
-`resultado/`, **acéptalo**: el orquestador lo necesita.
+#### Opción B: con interfaz (VS Code)
+
+**Instalar la extensión (solo la primera vez).** Necesitas [Node.js](https://nodejs.org) y el comando `code`, que
+viene con VS Code. Desde la carpeta del repositorio:
+
+```powershell
+cd vscode-sdd
+```
+```powershell
+npm install
+```
+```powershell
+npm run package
+```
+```powershell
+code --install-extension sdd-java-0.1.0.vsix
+```
+```powershell
+cd ..
+```
+
+Si VS Code estaba abierto, recarga la ventana con **`Ctrl+Shift+P` → Developer: Reload Window**.
+
+**Usarla.**
+
+1. Abre la carpeta `SDD-Java` en VS Code (**Archivo → Abrir carpeta**).
+2. En la barra de actividad de la izquierda, pulsa el icono de la **taza (SDD Java (PSP))**. Verás:
+   - **Los pasos**: Leer → Preguntas → Spec → Generar → Revisar → Entrega, con la fase actual resaltada.
+   - **Cuántos enunciados y apuntes** hay en `entrada/`, y un aviso si falta alguno o si hay ficheros que no se pueden leer.
+   - Los botones **▶ Iniciar /start**, **✓ Validar proyecto** y **📂 Comprobar entrada**.
+   - La **ronda de preguntas** pendiente, si la hay.
+3. Pulsa **▶ Iniciar /start**. Se abre una terminal llamada **«SDD Java · agy»**, arranca `agy` y, a los pocos
+   segundos, escribe `/start` por ti. No cierres esa terminal: el panel envía tus respuestas por ella.
+4. Cuando el orquestador pregunte, la ronda aparece en el panel como **tarjetas**:
+   - Pulsa la opción que quieras en cada pregunta. **«Marcar recomendadas»** marca de golpe las que salen de tus apuntes.
+   - El código que no sale de tus apuntes aparece con la etiqueta **EXTERNO** y el fragmento exacto debajo.
+   - En **«Otra»** puedes escribir tu propia respuesta.
+   - Abajo ves cómo queda la respuesta (`1a, 2b…`). Pulsa **Enviar ronda →** y se escribe en la terminal de `agy`.
+   - Si te equivocas, pulsa **«Volver a responder esta ronda»** o escribe la corrección directamente en la terminal.
+5. Cuando haya un proyecto en `resultado/`, pulsa **✓ Validar proyecto**: ejecuta el comando de validación de
+   la spec, con sus invariantes (`--esperado`) y la lista de mecanismos permitidos.
 
 ### 6. Responde a las preguntas
 
-El orquestador te hará preguntas **por rondas**, y en cada una se para a esperar tu respuesta. Contesta con el
-número de la pregunta y la letra de la opción:
+El orquestador te hará preguntas **por rondas**, y en cada una se para a esperar tu respuesta. En la terminal,
+contesta con el número de la pregunta y la letra de la opción (en VS Code lo hace el panel por ti):
 
 ```
 1a, 2b, 3: quiero 5 hilos en vez de 3
@@ -154,6 +210,9 @@ Después:
 | El validador dice «pide datos por teclado» | Pon los datos de prueba en un fichero y añade `--entrada fichero.txt` |
 | Quiero empezar de cero | Vacía `specs/` y `resultado/` (deja los `.gitkeep`) y vuelve a lanzar `/start` |
 | Quiero cambiar alguna respuesta | Lanza `/start` otra vez y elige «cambiar algunas respuestas» |
+| No veo el icono **SDD Java (PSP)** en VS Code | Comprueba que has abierto la carpeta `SDD-Java` (no una de dentro) y recarga la ventana |
+| El panel no muestra las preguntas | El orquestador las escribe en `specs/estado.json`: si no aparecen, contesta en la terminal «SDD Java · agy» como en la opción A |
+| `code` o `npm` no se reconocen | Instala Node.js o, en VS Code, `Ctrl+Shift+P` → **Shell Command: Install 'code' command in PATH**. Abre una ventana nueva |
 
 ## Qué hace `/start`
 
@@ -187,7 +246,8 @@ SDD-Java/
 │   └── apuntes/                 # aquí puedes dejar varios apuntes
 ├── specs/                       # contexto.md y spec.md
 ├── resultado/                   # proyecto Java y documentos generados
-└── scripts/                     # listar_entrada, extraer_docx, validar_java, empaquetar
+├── scripts/                     # listar_entrada, extraer_docx, validar_java, empaquetar
+└── vscode-sdd/                  # extensión de VS Code (interfaz opcional)
 ```
 
 ## Scripts

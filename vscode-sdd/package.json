@@ -1,0 +1,78 @@
+{
+  "name": "sdd-java",
+  "displayName": "SDD Java (PSP)",
+  "description": "Barra lateral para usar el orquestador SDD-Java (/start) con Antigravity CLI: fases, botones y rondas de preguntas como formularios para prácticas de procesos, hilos y sincronización.",
+  "version": "0.1.0",
+  "publisher": "sdd-java",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.80.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [
+    "workspaceContains:.agents/skills/start/SKILL.md"
+  ],
+  "main": "./extension.js",
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "sddJava",
+          "title": "SDD Java (PSP)",
+          "icon": "media/icono.svg"
+        }
+      ]
+    },
+    "views": {
+      "sddJava": [
+        {
+          "type": "webview",
+          "id": "sddJava.panel",
+          "name": "Orquestador"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "sddJava.iniciar",
+        "title": "SDD Java: Iniciar /start en agy"
+      },
+      {
+        "command": "sddJava.validar",
+        "title": "SDD Java: Validar proyecto"
+      },
+      {
+        "command": "sddJava.entrada",
+        "title": "SDD Java: Comprobar ficheros de entrada"
+      }
+    ],
+    "configuration": {
+      "title": "SDD Java (PSP)",
+      "properties": {
+        "sddJava.comandoAgy": {
+          "type": "string",
+          "default": "agy",
+          "description": "Comando que abre Antigravity CLI en la terminal."
+        },
+        "sddJava.esperaStartMs": {
+          "type": "number",
+          "default": 4000,
+          "description": "Milisegundos que se espera tras abrir agy antes de escribir /start."
+        },
+        "sddJava.comandoPython": {
+          "type": "string",
+          "default": "python",
+          "description": "Comando de Python para ejecutar los scripts (validar_java.py, listar_entrada.py)."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "package": "vsce package --allow-missing-repository"
+  },
+  "devDependencies": {
+    "@vscode/vsce": "^3.2.0"
+  }
+}
