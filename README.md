@@ -12,10 +12,21 @@ necesario y genera un **proyecto Java** con los documentos de entrega.
 🚧 En construcción, paso a paso.
 
 - [x] Paso 1: estructura base, reglas (`AGENTS.md`) y scripts comunes
-- [ ] Paso 2: orquestador `/start` y subagentes
+- [x] Paso 2: orquestador `/start` y subagentes (`lector-entrada`, `generador-java`, `revisor-java`)
 - [ ] Paso 3: validación del código Java generado (compilación y ejecución con límite de tiempo)
 - [ ] Paso 4: guía para usuarios nuevos y prueba completa
 - [ ] Más adelante: extensión de VS Code
+
+## Qué hace `/start`
+
+| Fase | Qué pasa |
+|---|---|
+| 1. Leer | `lector-entrada` lee el enunciado y **todos** los apuntes, los organiza por tema (procesos, creación de hilos, `synchronized`, `wait/notify`...) y crea la **matriz de cobertura** con los **huecos** |
+| 2. Preguntas | Rondas: identidad, formato del proyecto (Eclipse / Maven / javac), dudas, conflictos, **huecos** (con el código exacto marcado [EXTERNO]), diseño de clases y **modelo de concurrencia**, ejecución y salida, entregables |
+| 3. Especificación | `specs/spec.md` con clases, recursos compartidos, condiciones de espera, traza de salida y pruebas. Tienes que confirmarla |
+| 4. Generación | `generador-java` escribe el proyecto usando solo lo aprobado y **lo compila** |
+| 5. Revisión | `revisor-java` compila, **ejecuta varias veces con límite de tiempo** (detecta bloqueos), revisa condiciones de carrera e interbloqueos y la **procedencia** de cada mecanismo |
+| 6. Entrega | Zip e instrucciones para abrirlo en Eclipse, Maven o javac |
 
 ## Ficheros de entrada
 
@@ -32,8 +43,8 @@ necesario y genera un **proyecto Java** con los documentos de entrega.
 SDD-Java/
 ├── AGENTS.md                    # reglas que lee Antigravity en cada sesión
 ├── .agents/
-│   ├── skills/start/            # /start (orquestador) — paso 2
-│   └── agents/                  # subagentes — paso 2
+│   ├── skills/start/SKILL.md    # /start (orquestador)
+│   └── agents/                  # lector-entrada, generador-java, revisor-java
 ├── entrada/                     # tus ficheros (no se suben al repositorio)
 │   └── apuntes/                 # aquí puedes dejar varios apuntes
 ├── specs/                       # contexto.md y spec.md
